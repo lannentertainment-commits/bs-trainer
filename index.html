@@ -32,9 +32,13 @@
   header .tag{font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase;}
   .stats{margin-left:auto; font-size:11px; color:var(--muted); text-align:right; line-height:1.5;}
   .stats b{color:var(--ink);}
+
   main{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px calc(20px + var(--sb));}
+
   .card-screen{display:none;}
   .card-screen.on{display:block;}
+
+  /* ===== HOME / MODE PICKER ===== */
   .modes{display:grid; gap:12px;}
   .mode{
     background:var(--panel); border:1px solid var(--line); border-radius:14px;
@@ -55,6 +59,8 @@
   }
   .primer b{color:var(--gold);}
   .primer h4{margin:0 0 8px; color:var(--ink); font-size:12.5px; letter-spacing:1px;}
+
+  /* ===== GENERIC PANEL / BUTTONS ===== */
   .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
   .q{font-size:14px; line-height:1.5; margin:0 0 4px;}
   .q .hi{color:var(--gold);}
@@ -71,99 +77,545 @@
   .row2 .btn{padding:18px 8px;}
   .btn.call{background:var(--bad);}
   .btn.pass{background:var(--good); color:#062118;}
+
+  /* number pad */
   .pad{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:6px;}
   .pad button{
     font-family:inherit; font-size:16px; font-weight:700; padding:14px 0; border-radius:11px;
     border:1px solid var(--line); background:#1a2238; color:var(--ink); cursor:pointer;
   }
   .pad button:active{background:var(--accent); transform:scale(.95);}
+
+  /* feedback */
   .fb{border-radius:12px; padding:13px; font-size:12.5px; line-height:1.55; margin-top:10px; display:none;}
   .fb.show{display:block;}
   .fb.ok{background:rgba(62,207,142,.12); border:1px solid var(--good); color:#bff3dc;}
   .fb.no{background:rgba(255,90,110,.12); border:1px solid var(--bad); color:#ffd2d8;}
   .fb b{color:#fff;}
+
+  /* play log for tracking mode */
   .log{font-size:12px; line-height:1.7; color:var(--muted);}
   .log .turn{padding:7px 10px; border-radius:9px; background:#0f1626; margin-bottom:6px; border:1px solid var(--line);}
   .log .turn b{color:var(--ink);}
   .log .you{border-color:var(--accent);}
+
   .rankgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px;}
   .rankgrid button{
     font-family:inherit; font-weight:700; font-size:13px; padding:12px 0; border-radius:9px;
     border:1px solid var(--line); background:#1a2238; color:var(--ink); cursor:pointer;
   }
   .rankgrid button:active{background:var(--gold); color:#1a1300;}
+
   .verdict-call{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+
   footer{
     border-top:1px solid var(--line); padding:10px 14px calc(10px + var(--sb));
     display:flex; gap:10px;
   }
   footer .btn{padding:13px;}
   .hidden{display:none !important;}
+
+  .streak{display:inline-block; color:var(--gold);}
   .pill{display:inline-block; font-size:10px; padding:3px 8px; border-radius:20px; background:#1a2238; color:var(--muted); border:1px solid var(--line); margin-left:6px;}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>BS<span class="b">.</span>TRACKER</h1>
+    <h1>BS<span class="b">·</span>TRACKER</h1>
     <div class="tag">card edge trainer</div>
   </div>
   <div class="stats" id="stats"></div>
 </header>
+
 <main>
+  <!-- HOME -->
   <section class="card-screen on" id="screen-home">
     <div class="modes">
       <button class="mode" data-mode="track">
-        <div class="ico">&#127183;</div>
-        <div><h3>Count What's Left</h3><p>Cards get played around the table. Keep a running count and answer how many of a rank remain.</p></div>
+        <div class="ico">🃏</div>
+        <div><h3>Count What's Left</h3><p>Cards get played around the table. Keep a running count and answer how many of a rank remain. This is the core edge.</p></div>
       </button>
       <button class="mode" data-mode="impossible">
-        <div class="ico">&#128683;</div>
-        <div><h3>Spot the Impossible</h3><p>A player claims cards that can't exist given what's shown. Call instantly when the math is broken.</p></div>
+        <div class="ico">🚫</div>
+        <div><h3>Spot the Impossible</h3><p>A player claims "three 7s." You know what's already been shown. Can that claim even be true? Call instantly when it can't.</p></div>
       </button>
       <button class="mode" data-mode="bluff">
-        <div class="ico">&#127917;</div>
-        <div><h3>Read the Bluff</h3><p>Claims aren't impossible, just suspicious. Weigh tells, pile pressure, and odds to decide when calling BS pays.</p></div>
+        <div class="ico">🎭</div>
+        <div><h3>Read the Bluff</h3><p>Claims aren't impossible, just suspicious. Weigh tells, pile pressure, and odds to decide when calling BS pays off.</p></div>
       </button>
       <button class="mode" data-mode="speed">
-        <div class="ico">&#9889;</div>
-        <div><h3>Speed Count</h3><p>Cards flash fast one at a time. The instant they stop, a clock starts. Answer before time runs out.</p></div>
+        <div class="ico">⚡</div>
+        <div><h3>Speed Count</h3><p>Cards flash fast, one at a time. The instant they stop, a clock starts. Answer how many of a rank are left before time runs out. Builds real-table reflexes.</p></div>
       </button>
     </div>
+
     <div class="primer">
       <h4>WHY THIS WINS BS</h4>
-      There are only 4 of each rank. If 3 Kings have hit the table and someone claims "two Kings," at least one is a lie — <b>call with certainty.</b> Track shown cards, know what's left, pressure-test every claim. These four drills build exactly that.
+      BS has no blackjack-style "count" you bet against. The real edge is <b>memory</b>: there are only 4 of each rank in the deck. If 3 Kings have hit the table and a player claims "two Kings," at least one is a lie, so you <b>call with certainty</b>. Track the shown cards, know what's mathematically left, and pressure-test every claim. These three drills build exactly that.
     </div>
   </section>
 
+  <!-- TRACK -->
   <section class="card-screen" id="screen-track">
     <div class="panel">
-      <p class="q" id="track-q">Watch the table...</p>
+      <p class="q" id="track-q">Watch the table…</p>
       <p class="sub" id="track-sub"></p>
     </div>
-    <div class="panel"><div class="log" id="track-log"></div></div>
+    <div class="panel">
+      <div class="log" id="track-log"></div>
+    </div>
     <div id="track-answer" class="hidden">
       <div class="panel">
-        <p class="q">How many <span class="hi" id="track-rank">?</span> are still unseen?</p>
+        <p class="q">How many <span class="hi" id="track-rank">?</span> are still unseen (in deck + opponents' hands)?</p>
         <div class="pad" id="track-pad"></div>
       </div>
     </div>
     <div class="fb" id="track-fb"></div>
     <button class="btn hidden" id="track-deal" style="margin-top:10px;">Deal the round</button>
-    <button class="btn ghost hidden" id="track-next" style="margin-top:10px;">Next round</button>
+    <button class="btn ghost hidden" id="track-next" style="margin-top:10px;">Next round →</button>
   </section>
 
+  <!-- IMPOSSIBLE -->
   <section class="card-screen" id="screen-impossible">
     <div class="panel">
-      <p class="sub">Cards already shown this game:</p>
+      <p class="sub">Cards already shown this game (face up):</p>
       <p class="q" id="imp-seen"></p>
     </div>
     <div class="panel">
-      <p class="q">Next player claims:</p>
+      <p class="q">Next player slaps down cards and claims:</p>
       <p class="q hi" id="imp-claim" style="font-size:20px; margin-top:8px;"></p>
     </div>
     <div class="verdict-call">
-      <button class="btn pass" id="imp-possible">Possible - Pass</button>
-      <button class="btn call" id="imp-call">Impossible - BS</button>
+      <button class="btn pass" id="imp-possible">Possible — Pass</button>
+      <button class="btn call" id="imp-call">Impossible — Call BS</button>
     </div>
-    <div class="fb" id
+    <div class="fb" id="imp-fb"></div>
+    <button class="btn ghost hidden" id="imp-next" style="margin-top:10px;">Next →</button>
+  </section>
+
+  <!-- BLUFF -->
+  <section class="card-screen" id="screen-bluff">
+    <div class="panel">
+      <p class="sub" id="bluff-ctx"></p>
+    </div>
+    <div class="panel">
+      <p class="q" id="bluff-scene"></p>
+      <p class="sub" id="bluff-tell" style="margin-top:8px; color:var(--gold);"></p>
+    </div>
+    <div class="verdict-call">
+      <button class="btn pass" id="bluff-pass">Let it ride</button>
+      <button class="btn call" id="bluff-call">Call BS</button>
+    </div>
+    <div class="fb" id="bluff-fb"></div>
+    <button class="btn ghost hidden" id="bluff-next" style="margin-top:10px;">Next →</button>
+  </section>
+
+  <!-- SPEED -->
+  <section class="card-screen" id="screen-speed">
+    <div class="panel" id="speed-setup">
+      <p class="q">Speed Count</p>
+      <p class="sub">Cards flash one at a time. When they stop, beat the clock: how many of the named rank remain unseen?</p>
+      <div class="row2" style="margin-top:12px;">
+        <button class="btn ghost" data-spd="slow">Warm-up<br><span style="font-size:10px;color:var(--muted)">slow flash · 6s</span></button>
+        <button class="btn ghost" data-spd="fast">Table speed<br><span style="font-size:10px;color:var(--muted)">quick · 4s</span></button>
+      </div>
+      <button class="btn" data-spd="blitz" style="margin-top:10px;">Blitz<br><span style="font-size:10px;opacity:.8">brutal flash · 2.5s</span></button>
+    </div>
+
+    <div id="speed-play" class="hidden">
+      <div class="panel" style="text-align:center;">
+        <p class="sub" id="speed-status">Watch…</p>
+        <div id="speed-flash" style="font-size:64px; font-weight:800; height:90px; display:grid; place-items:center; color:var(--gold); letter-spacing:2px;">·</div>
+        <div id="speed-track" style="font-size:11px; color:var(--muted); min-height:16px;"></div>
+      </div>
+
+      <div id="speed-clockwrap" class="hidden">
+        <div style="height:8px; background:#1a2238; border-radius:99px; overflow:hidden; margin:4px 0 12px;">
+          <div id="speed-bar" style="height:100%; width:100%; background:var(--good); transition:width .1s linear;"></div>
+        </div>
+        <div class="panel">
+          <p class="q">How many <span class="hi" id="speed-rank">?</span> remain unseen?</p>
+          <div class="pad" id="speed-pad"></div>
+        </div>
+      </div>
+
+      <div class="fb" id="speed-fb"></div>
+      <button class="btn ghost hidden" id="speed-next" style="margin-top:10px;">Go again →</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="btn ghost" id="home-btn">← Modes</button>
+  <button class="btn ghost" id="reset-btn">Reset score</button>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  const PLAYERS=["You","Maya","Theo","Reese"];
+  const $=id=>document.getElementById(id);
+  const rint=n=>Math.floor(Math.random()*n);
+  const pick=a=>a[rint(a.length)];
+
+  // ---- persistent score (in-memory; resets on reload, no storage APIs) ----
+  const score={track:{c:0,t:0}, impossible:{c:0,t:0}, bluff:{c:0,t:0}, speed:{c:0,t:0}, streak:0, best:0};
+
+  function renderStats(){
+    const tot=score.track.t+score.impossible.t+score.bluff.t+score.speed.t;
+    const cor=score.track.c+score.impossible.c+score.bluff.c+score.speed.c;
+    const pct=tot?Math.round(cor/tot*100):0;
+    $("stats").innerHTML=`<b>${cor}/${tot}</b> right · ${pct}%<br>streak <b>${score.streak}</b> · best <b>${score.best}</b>`;
+  }
+  function tally(mode,ok){
+    score[mode].t++; if(ok){score[mode].c++; score.streak++; if(score.streak>score.best)score.best=score.streak;} else {score.streak=0;}
+    renderStats();
+  }
+
+  // ---- screen routing ----
+  let current="home";
+  function show(name){
+    if(typeof clearSpeedTimers==="function") clearSpeedTimers();
+    document.querySelectorAll(".card-screen").forEach(s=>s.classList.remove("on"));
+    $("screen-"+name).classList.add("on");
+    current=name;
+    if(name==="track") startTrack();
+    if(name==="impossible") startImpossible();
+    if(name==="bluff") startBluff();
+    if(name==="speed") startSpeed();
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>show(b.dataset.mode)));
+  $("home-btn").addEventListener("click",()=>show("home"));
+  $("reset-btn").addEventListener("click",()=>{
+    score.track={c:0,t:0};score.impossible={c:0,t:0};score.bluff={c:0,t:0};score.speed={c:0,t:0};score.streak=0;score.best=0;renderStats();
+  });
+
+  /* ========================================================
+     MODE 1 — COUNT WHAT'S LEFT
+     Sequential reveal of plays, then quiz on a rank.
+  ========================================================*/
+  let trackState=null;
+  function startTrack(){
+    $("track-fb").className="fb";
+    $("track-answer").classList.add("hidden");
+    $("track-next").classList.add("hidden");
+    $("track-log").innerHTML="";
+    $("track-q").textContent="A few plays happen. Watch the cards revealed (in BS only YOUR own cards + busted claims are truly seen — here we simulate an honest table for counting practice).";
+    $("track-sub").textContent="Tap Deal to begin.";
+    $("track-deal").classList.remove("hidden");
+    $("track-rank").textContent="?";
+    trackState=null;
+    $("track-deal").onclick=dealTrack;
+  }
+  function dealTrack(){
+    $("track-deal").classList.add("hidden");
+    // pick a target rank, decide how many of it get revealed
+    const rank=pick(RANKS);
+    const revealedOfRank=rint(4); // 0..3 of the target shown
+    // build a sequence of plays; each play shows some cards, some are the target rank
+    const turns=3+rint(3); // 3..5 turns
+    const log=[];
+    let shownTarget=0;
+    for(let i=0;i<turns;i++){
+      const who=PLAYERS[i%PLAYERS.length];
+      const n=1+rint(3);
+      let cards=[];
+      for(let k=0;k<n;k++){
+        // bias: sometimes include the target rank until we hit revealedOfRank
+        if(shownTarget<revealedOfRank && Math.random()<0.5){
+          cards.push(rank); shownTarget++;
+        } else {
+          let r; do{r=pick(RANKS);}while(r===rank && shownTarget>=revealedOfRank ? false : r===rank && shownTarget<revealedOfRank ? false : false);
+          // simpler: pick a non-target rank
+          do{r=pick(RANKS);}while(r===rank);
+          cards.push(r);
+        }
+      }
+      log.push({who,cards});
+    }
+    // ensure exactly revealedOfRank targets are present: if short, sprinkle in
+    let count=log.reduce((s,t)=>s+t.cards.filter(c=>c===rank).length,0);
+    while(count<revealedOfRank){ const t=pick(log); t.cards.push(rank); count++; }
+    while(count>revealedOfRank){ // remove extras
+      const t=log.find(t=>t.cards.includes(rank));
+      t.cards.splice(t.cards.indexOf(rank),1); if(t.cards.length===0)t.cards.push(pick(RANKS.filter(x=>x!==rank))); count--;
+    }
+
+    trackState={rank, seen:revealedOfRank, remaining:4-revealedOfRank};
+    // animate the log in
+    $("track-q").textContent="Cards shown this hand:";
+    $("track-sub").textContent="Remember every "+rank+".";
+    const logEl=$("track-log"); logEl.innerHTML="";
+    let i=0;
+    (function step(){
+      if(i>=log.length){ askTrack(); return; }
+      const t=log[i];
+      const div=document.createElement("div");
+      div.className="turn"+(t.who==="You"?" you":"");
+      div.innerHTML=`<b>${t.who}</b> played: ${t.cards.map(c=>"["+c+"]").join(" ")}`;
+      logEl.appendChild(div);
+      i++; setTimeout(step,650);
+    })();
+  }
+  function askTrack(){
+    $("track-rank").textContent=trackState.rank;
+    const pad=$("track-pad"); pad.innerHTML="";
+    for(let n=0;n<=4;n++){
+      const b=document.createElement("button");
+      b.textContent=n; b.onclick=()=>answerTrack(n);
+      pad.appendChild(b);
+    }
+    $("track-answer").classList.remove("hidden");
+  }
+  function answerTrack(n){
+    const ok=n===trackState.remaining;
+    tally("track",ok);
+    const fb=$("track-fb");
+    fb.className="fb show "+(ok?"ok":"no");
+    fb.innerHTML = ok
+      ? `<b>Correct.</b> ${trackState.seen} ${trackState.rank}${trackState.seen===1?"":"s"} were shown, so <b>${trackState.remaining}</b> remain unseen. In a real game that's how many an opponent could still legitimately claim.`
+      : `<b>Off.</b> You saw <b>${trackState.seen}</b> ${trackState.rank}${trackState.seen===1?"":"s"} this hand. 4 minus ${trackState.seen} = <b>${trackState.remaining}</b> remaining. Anyone claiming more than ${trackState.remaining} ${trackState.rank}s is lying.`;
+    $("track-answer").classList.add("hidden");
+    $("track-next").classList.remove("hidden");
+    $("track-next").onclick=startTrack;
+  }
+
+  /* ========================================================
+     MODE 2 — SPOT THE IMPOSSIBLE
+     Track count of a rank already face-up; claim is impossible
+     if shown + claimed > 4.
+  ========================================================*/
+  let impState=null;
+  function startImpossible(){
+    $("imp-fb").className="fb";
+    $("imp-next").classList.add("hidden");
+    $("imp-possible").disabled=false; $("imp-call").disabled=false;
+    // choose a rank and how many already shown (0..4)
+    const rank=pick(RANKS);
+    const shown=rint(5); // 0..4
+    // claim count 1..4
+    const claim=1+rint(4);
+    // build a "seen" string with several ranks for realism
+    const others=[];
+    const otherRanks=RANKS.filter(r=>r!==rank);
+    for(let i=0;i<2+rint(3);i++){ others.push(pick(otherRanks)+"×"+(1+rint(3))); }
+    const seenParts=[];
+    if(shown>0) seenParts.push(rank+"×"+shown);
+    others.forEach(o=>seenParts.push(o));
+    // shuffle display
+    for(let i=seenParts.length-1;i>0;i--){const j=rint(i+1);[seenParts[i],seenParts[j]]=[seenParts[j],seenParts[i]];}
+    $("imp-seen").innerHTML = seenParts.map(p=>{
+      const [r]=p.split("×");
+      return `<span class="${r===rank?'hi':''}">${p.replace('×',' × ')}</span>`;
+    }).join("   ·   ") || "(nothing yet)";
+    const impossible = (shown+claim)>4;
+    $("imp-claim").textContent = `"${numWord(claim)} ${rank}${claim===1?"":"s"}"`;
+    impState={rank,shown,claim,impossible};
+    $("imp-possible").onclick=()=>answerImp(false);
+    $("imp-call").onclick=()=>answerImp(true);
+  }
+  function numWord(n){return ["zero","one","two","three","four"][n]||n;}
+  function answerImp(called){
+    const ok = called===impState.impossible;
+    tally("impossible",ok);
+    $("imp-possible").disabled=true; $("imp-call").disabled=true;
+    const fb=$("imp-fb"); fb.className="fb show "+(ok?"ok":"no");
+    const math=`${impState.shown} shown + ${impState.claim} claimed = ${impState.shown+impState.claim}`;
+    if(impState.impossible){
+      fb.innerHTML = (ok?"<b>Good call.</b> ":"<b>Missed it.</b> ")+
+        `Only 4 ${impState.rank}s exist. ${math}, which is over 4 — <b>guaranteed lie.</b> Always call these; it's free.`;
+    } else {
+      fb.innerHTML = (ok?"<b>Right to pass.</b> ":"<b>Bad call.</b> ")+
+        `${math} ≤ 4, so the claim <b>could</b> be honest. Nothing here forces a lie — calling is a gamble, not a lock.`;
+    }
+    $("imp-next").classList.remove("hidden");
+    $("imp-next").onclick=startImpossible;
+  }
+
+  /* ========================================================
+     MODE 3 — READ THE BLUFF
+     Probabilistic + tells. Each scenario has a "right" EV call.
+  ========================================================*/
+  const bluffScenes=[
+    {scene:'Reese needs to dump cards — she has ~11 left while everyone else has 3-4. She claims "three Jacks." You hold one Jack and one has been shown.',
+     tell:"Tell: huge hand = pressure to lie, and only 2 Jacks remain for her to have all three.",
+     call:true,
+     why:"You hold 1 Jack, 1 is shown → only 2 unseen. She can't truthfully have 3. <b>Locked call.</b>"},
+    {scene:'Theo is calm, down to 2 cards, and quietly claims "one 9." None have been shown and you hold none.',
+     tell:"Tell: small honest-looking claim, low cards, no contradiction with what you know.",
+     call:false,
+     why:"A single-card claim near the end is usually real — players save lies for when they're forced. Let it ride."},
+    {scene:'Maya hesitated, glanced at her pile, then claimed "two Queens." You hold two Queens yourself.',
+     tell:"Tell: hesitation + you already hold 2 of the 4 Queens.",
+     call:true,
+     why:"You hold 2 Queens, so only 2 exist outside your hand spread across 3 players. Her claiming 2 plus the hesitation tilts it to a call."},
+    {scene:'Theo confidently plays "four Kings" early in the round. No Kings shown yet, you hold zero.',
+     tell:"Tell: claiming all four of a rank at once is bold but not impossible this early.",
+     call:false,
+     why:"All 4 Kings could genuinely be in one hand early on. Bold ≠ false. The math doesn't forbid it, so don't call on vibes alone."},
+    {scene:'Reese is winning, down to 1 card. She announces "one Ace" — the last card to go out. Two Aces already shown, you hold one.',
+     tell:"Tell: 2 shown + your 1 = 3 Aces accounted for. One Ace unseen.",
+     call:false,
+     why:"Exactly 1 Ace is unseen, and she claims 1. Perfectly possible — and people rarely lie on their final card to win. Pass."},
+    {scene:'Maya, mid-pack, claims "three 5s" right after the pile got huge. One 5 was shown earlier. You hold none.',
+     tell:"Tell: big pile = motive to offload, but 3 unseen 5s exist (4 minus 1 shown).",
+     call:false,
+     why:"3 fives are unseen and she claims 3 — it's exactly possible. Motive alone isn't proof. Calling here is roughly a coin flip, so don't unless you have a read."},
+    {scene:'Theo claims "two 10s." You are holding three 10s in your own hand.',
+     tell:"Tell: you hold THREE 10s. Only one 10 exists anywhere else.",
+     call:true,
+     why:"You hold 3 of the 4 tens, so at most 1 exists in all other hands. He cannot have 2. <b>Free, certain call.</b>"},
+    {scene:'Reese stares you down and over-explains: "These are definitely two 8s, totally." No 8s shown, you hold one.',
+     tell:"Tell: over-explaining and forced eye contact are classic lie tells; 3 eights unseen though.",
+     call:true,
+     why:"The claim is possible (3 unseen) so it's not a lock — but over-explaining + staring is a strong behavioral tell. This is the spot where reads, not math, earn you the call."}
+  ];
+  let bluffState=null, bluffIdx=-1;
+  function startBluff(){
+    $("bluff-fb").className="fb";
+    $("bluff-next").classList.add("hidden");
+    $("bluff-pass").disabled=false; $("bluff-call").disabled=false;
+    let i; do{i=rint(bluffScenes.length);}while(i===bluffIdx && bluffScenes.length>1);
+    bluffIdx=i; bluffState=bluffScenes[i];
+    $("bluff-ctx").textContent="Standard BS · play up in rank · decide whether to challenge.";
+    $("bluff-scene").innerHTML=bluffState.scene;
+    $("bluff-tell").innerHTML=bluffState.tell;
+    $("bluff-pass").onclick=()=>answerBluff(false);
+    $("bluff-call").onclick=()=>answerBluff(true);
+  }
+  function answerBluff(called){
+    const ok=called===bluffState.call;
+    tally("bluff",ok);
+    $("bluff-pass").disabled=true; $("bluff-call").disabled=true;
+    const fb=$("bluff-fb"); fb.className="fb show "+(ok?"ok":"no");
+    fb.innerHTML=(ok?"<b>Sharp.</b> ":"<b>Not the best play.</b> ")+
+      `Better line: <b>${bluffState.call?"Call BS":"Let it ride"}</b>. ${bluffState.why}`;
+    $("bluff-next").classList.remove("hidden");
+    $("bluff-next").onclick=startBluff;
+  }
+
+  /* ========================================================
+     MODE 4 — SPEED COUNT
+     Flash N cards one at a time, then a countdown to answer
+     how many of a chosen rank remain unseen (4 - shown).
+  ========================================================*/
+  const SPEED_CFG={
+    slow:{flash:850, answer:6000, label:"Warm-up"},
+    fast:{flash:550, answer:4000, label:"Table speed"},
+    blitz:{flash:330, answer:2500, label:"Blitz"}
+  };
+  let speedState=null, speedTimers=[], speedRAF=null;
+
+  function clearSpeedTimers(){
+    speedTimers.forEach(t=>clearTimeout(t)); speedTimers=[];
+    if(speedRAF){cancelAnimationFrame(speedRAF); speedRAF=null;}
+  }
+
+  function startSpeed(){
+    clearSpeedTimers();
+    $("speed-setup").classList.remove("hidden");
+    $("speed-play").classList.add("hidden");
+    $("speed-fb").className="fb";
+    $("speed-next").classList.add("hidden");
+    document.querySelectorAll("#screen-speed [data-spd]").forEach(b=>{
+      b.onclick=()=>runSpeed(b.dataset.spd);
+    });
+  }
+
+  function buzz(ms){ if(navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}} }
+
+  function runSpeed(level){
+    clearSpeedTimers();
+    const cfg=SPEED_CFG[level];
+    $("speed-setup").classList.add("hidden");
+    $("speed-play").classList.remove("hidden");
+    $("speed-clockwrap").classList.add("hidden");
+    $("speed-fb").className="fb";
+    $("speed-next").classList.add("hidden");
+
+    const rank=pick(RANKS);
+    const showN=rint(4);
+    const total=5+rint(4);
+    const seq=[];
+    for(let i=0;i<showN;i++) seq.push(rank);
+    const otherRanks=RANKS.filter(r=>r!==rank);
+    while(seq.length<total) seq.push(pick(otherRanks));
+    for(let i=seq.length-1;i>0;i--){const j=rint(i+1);[seq[i],seq[j]]=[seq[j],seq[i]];}
+
+    speedState={level,cfg,rank,showN,remaining:4-showN,answered:false};
+
+    $("speed-status").textContent="Watch the cards…";
+    $("speed-track").textContent="";
+    const flash=$("speed-flash");
+
+    let i=0;
+    function showCard(){
+      if(i>=seq.length){ askSpeed(); return; }
+      flash.textContent="["+seq[i]+"]";
+      flash.style.transform="scale(1.08)";
+      speedTimers.push(setTimeout(()=>{flash.style.transform="scale(1)";},90));
+      i++;
+      speedTimers.push(setTimeout(showCard, cfg.flash));
+    }
+    flash.textContent="·";
+    speedTimers.push(setTimeout(showCard, 500));
+  }
+
+  function askSpeed(){
+    const s=speedState;
+    $("speed-flash").textContent="?";
+    $("speed-status").textContent="GO — how many "+s.rank+" left?";
+    $("speed-rank").textContent=s.rank;
+    const pad=$("speed-pad"); pad.innerHTML="";
+    for(let n=0;n<=4;n++){
+      const b=document.createElement("button");
+      b.textContent=n; b.onclick=()=>answerSpeed(n);
+      pad.appendChild(b);
+    }
+    $("speed-clockwrap").classList.remove("hidden");
+    buzz(30);
+
+    const dur=s.cfg.answer, start=performance.now(), bar=$("speed-bar");
+    function tick(now){
+      const left=Math.max(0, dur-(now-start));
+      const pct=left/dur*100;
+      bar.style.width=pct+"%";
+      bar.style.background = pct>50?"var(--good)":pct>20?"var(--gold)":"var(--bad)";
+      if(left<=0){ answerSpeed(null); return; }
+      speedRAF=requestAnimationFrame(tick);
+    }
+    speedRAF=requestAnimationFrame(tick);
+  }
+
+  function answerSpeed(n){
+    const s=speedState;
+    if(s.answered) return;
+    s.answered=true;
+    clearSpeedTimers();
+    document.querySelectorAll("#speed-pad button").forEach(b=>b.disabled=true);
+    const timedOut = n===null;
+    const ok = !timedOut && n===s.remaining;
+    tally("speed",ok);
+    buzz(ok?40:[60,40,60]);
+    const fb=$("speed-fb"); fb.className="fb show "+(ok?"ok":"no");
+    if(timedOut){
+      fb.innerHTML=`<b>Too slow.</b> ${s.showN} ${s.rank}${s.showN===1?"":"s"} flashed, so <b>${s.remaining}</b> remain. At a real table you get about this long to judge a claim — speed it up.`;
+    } else if(ok){
+      fb.innerHTML=`<b>Nailed it</b> at ${SPEED_CFG[s.level].label.toLowerCase()} speed. ${s.showN} shown → <b>${s.remaining}</b> left. That's the count you'd hold in your head to catch a lie.`;
+    } else {
+      fb.innerHTML=`<b>Wrong count.</b> ${s.showN} ${s.rank}${s.showN===1?"":"s"} flashed by, so 4 − ${s.showN} = <b>${s.remaining}</b> remain.`;
+    }
+    $("speed-status").textContent="Round over.";
+    $("speed-clockwrap").classList.add("hidden");
+    $("speed-next").classList.remove("hidden");
+    $("speed-next").onclick=()=>runSpeed(s.level);
+  }
+
+  renderStats();
+})();
+</script>
+</body>
+</html>
